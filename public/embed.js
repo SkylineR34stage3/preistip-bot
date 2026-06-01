@@ -79,6 +79,15 @@
           right: 0; bottom: 0; width: 100vw; height: 100dvh; border-radius: 0; border: none;
         }
         .bubble { display: none; }
+        /* When the panel is full-screen, the close button would sit on top of the
+           composer — move it to the top-right, over the widget header. */
+        .wrap.open .fab {
+          position: fixed; top: 14px; right: 14px; bottom: auto;
+          width: 40px; height: 40px;
+          background: #fff; color: #1484a9;
+          box-shadow: 0 2px 10px rgba(0,0,0,.22);
+        }
+        .wrap.open .fab svg { width: 22px; height: 22px; }
       }
     </style>
 
