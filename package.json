@@ -1,0 +1,23 @@
+{
+  "name": "preistip-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI price-comparison chatbot for preistip.de (solute API + OpenAI)",
+  "scripts": {
+    "cli": "tsx src/cli.ts",
+    "dev": "tsx watch src/server.ts",
+    "serve": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "openai": "^4.77.0",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "@types/node": "^22.10.2",
+    "@vercel/node": "^5.0.0"
+  }
+}
