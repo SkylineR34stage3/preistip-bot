@@ -30,12 +30,26 @@ The launcher injects into Shadow DOM so it can't clash with the host page's CSS,
 the iframe lazily on first open, and goes full-screen on mobile. See `public/demo.html`
 for a working example (open `/demo.html` on the dev server).
 
-Or embed the panel directly as a plain iframe if you don't want the launcher:
+Or embed the compact panel directly as a plain iframe (no launcher):
 
 ```html
 <iframe src="https://YOUR-DEPLOY-URL/" style="border:0;width:420px;height:640px"
         title="preistip Assistent" loading="lazy"></iframe>
 ```
+
+### Inline "section" embed (full-width, ChatGPT/Claude-style)
+
+For a chat that lives **inside a page as a section** (centered conversation column,
+heading on top, products as a responsive grid), embed `/page.html`:
+
+```html
+<iframe src="https://YOUR-DEPLOY-URL/page.html"
+        style="border:0;width:100%;height:680px" title="preistip Preisberater"></iframe>
+```
+
+`/page.html` also works as a standalone full-page chat (just open the URL). The
+floating launcher and this section share one engine (`public/chat-core.js`); they
+differ only in layout and product display (carousel vs responsive grid).
 
 ## How rich product display works
 
@@ -68,8 +82,11 @@ src/
   server.ts            dev server: serves public/ + streaming /api/chat (SSE)
   cli.ts               terminal harness
 public/
-  index.html           the widget UI (Montserrat + preistip palette, 6px cards)
-  app.js               streaming client + markdown + product-card rendering
+  chat-core.js         shared chat engine (streaming, markdown, product cards)
+  index.html           floating-widget UI (compact panel, carousel layout)
+  app.js               widget wrapper around chat-core
+  page.html            inline section / standalone page (centered column + grid)
+  page.js              page wrapper around chat-core
   embed.js             floating launcher (one-line embed, Shadow DOM, lazy iframe)
   demo.html            simulated preistip.de page to test the launcher
 ```
