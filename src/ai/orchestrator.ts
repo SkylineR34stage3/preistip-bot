@@ -20,7 +20,7 @@ export interface ChatEvent {
   error?: string;
 }
 
-const MAX_TOOL_ROUNDS = 6;
+const MAX_TOOL_ROUNDS = 8;
 
 /**
  * Run one assistant turn against a session. Streams events (tokens, tool
@@ -118,6 +118,35 @@ export async function* chatTurn(
     }
   }
 
+  // Tool budget exhausted: instead of surfacing a raw error, force one final
+  // answer with tools disabled so the user always gets a useful reply.
+  messages.push({
+    role: "system",
+    content:
+      "You've gathered enough information. Now write your final answer to the user using what you have — do NOT call any more tools. If a comparison was requested, complete it from your own product knowledge for anything not found in the results.",
+  });
+
+  let final = "";
+  try {
+    const stream = await openai.chat.completions.create({
+      model: config.openai.model,
+      messages,
+      stream: true,
+    });
+    for await (const chunk of stream) {
+      const text = chunk.choices[0]?.delta?.content;
+      if (text) {
+        final += text;
+        yield { type: "token", text };
+      }
+    }
+  } catch (err) {
+    yield { type: "error", error: (err as Error).message };
+    session.history = messages.slice(1);
+    return;
+  }
+
+  messages.push({ role: "assistant", content: final });
   session.history = messages.slice(1);
-  yield { type: "error", error: "Max tool rounds exceeded." };
+  yield { type: "done" };
 }
